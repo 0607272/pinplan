@@ -5,15 +5,18 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '23 3 * * 1'
+env:
+  MOONBIT_INSTALL_VERSION: '1.0.0-rc1+3c0520448'
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install MoonBit
-        uses: hustcer/setup-moonbit@9199da0ab63ea0c0bab1dc15f03d76e17ed4f75f # v1.22
-        with:
-          version: latest
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$MOONBIT_INSTALL_VERSION"
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - name: Show MoonBit toolchain
         run: moon version --all
       - run: moon check --target all --deny-warn
@@ -35,9 +38,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install MoonBit
-        uses: hustcer/setup-moonbit@9199da0ab63ea0c0bab1dc15f03d76e17ed4f75f # v1.22
-        with:
-          version: latest
+        shell: pwsh
+        run: |
+          $env:MOON_HOME = Join-Path $env:RUNNER_TEMP 'moonbit'
+          $installer = Join-Path $env:RUNNER_TEMP 'install-moonbit.ps1'
+          curl.exe -fsSL --retry 3 https://cli.moonbitlang.com/install/powershell.ps1 -o $installer
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installer
+          "MOON_HOME=$env:MOON_HOME" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          (Join-Path $env:MOON_HOME 'bin') | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
       - name: Show MoonBit toolchain
         run: moon version --all
       - uses: actions/setup-node@v4
