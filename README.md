@@ -6,7 +6,7 @@ PinPlan 是用 MoonBit 编写的 Raspberry Pi Pico 接线检查、最少改线�
 
 ## 快速运行
 
-当前源码（0.2.2）需要 `moonc 0.10.20+`、Node.js 20+。工具链安装与更新见 [MoonBit 官方下载页](https://www.moonbitlang.com/download/)，更新后运行 `moon version --all` 核对实际版本。
+当前源码（0.2.2）使用 `moonc 1.0.0-rc1+3c0520448` 验证，CLI 需要 Node.js 20 或更新版本。安装工具链后运行 `moon version --all` 核对版本。[MoonBit 官方下载页](https://www.moonbitlang.com/download/)
 
 ```powershell
 moon check --deny-warn
@@ -16,9 +16,9 @@ moon run examples
 
 示例输出是 JSON，状态为 `solved`、`invalid`、`unsatisfiable` 或 `limit`。`limit` 表示达到候选尝试上限，工具没有宣称无解。
 
-### 工具链兼容性（2026-11-11）
+### 工具链兼容性
 
-实际使用官方下载页的 `latest` 工具链与配套 core 验证：`moon 0.1.20261104 (940aa18)`、`moonc v0.10.20+65efd5b93`、`moonrun 0.1.20261104 (940aa18)`。本机为 Windows x86_64，Node.js 为 `v24.19.0`；CI 使用 Node.js 20。
+CI 固定使用 MoonBit `1.0.0-rc1+3c0520448` 及配套标准库，Node.js 使用 20。源码复现使用相同的 MoonBit 版本。
 
 0.2.2 将旧尾部 `derive(...)` 改为 `#derive(...)`，并采用新版格式化器输出的 `Int32` 和默认标签参数 `参数~` 语法，重新生成公开接口。旧的 0.10.14 工具链不支持当前源码，使用前请先升级；JSON 格式与核心行为保持不变，无额外第三方模块依赖需要升级。
 
@@ -34,7 +34,7 @@ moon test --target wasm-gc --deny-warn
 moon run examples --target js
 ```
 
-CI 在推送、PR、手动触发和每周定时运行时安装官方 `latest`，记录实际工具链版本并检查、构建和测试；Linux 继续覆盖全部目标，Windows 覆盖 CLI 和独立消费。若 Windows PowerShell 拦截 `npm.ps1`，将文档中的 `npm` 换为 `npm.cmd`，无需放宽系统执行策略。
+CI 在推送、PR、手动触发和每周定时运行时安装固定版本并记录实际工具链。Linux 覆盖各目标的检查、构建和测试，Windows 覆盖 CLI 和独立消费。若 Windows PowerShell 拦截 `npm.ps1`，可使用 `npm.cmd`。
 
 ## 工程范围与同类关系
 
@@ -178,13 +178,13 @@ node scripts/check-consumer.mjs
 
 ## Mooncakes 发布
 
-2026-10-29 已发布 [`0607272/pinplan@0.2.1`](https://mooncakes.io/docs/0607272/pinplan)。注册表 API 回读版本为 `0.2.1`，`build_status=success`。在消费项目目录中安装：
+在消费项目目录中安装与当前源码版本对应的 `0.2.2`。[Mooncakes 包页面](https://mooncakes.io/docs/0607272/pinplan)
 
 ```powershell
-moon add 0607272/pinplan@0.2.1
+moon add 0607272/pinplan@0.2.2
 ```
 
-消费包的 `moon.pkg` 导入方式和调用示例见上方“MoonBit 库复用”。源码开发需要 [MoonBit](https://www.moonbitlang.com/download) 0.10.20+ 与 [Node.js](https://nodejs.org/) 20+：
+消费包的 `moon.pkg` 导入方式和调用示例见上方“MoonBit 库复用”。使用“快速运行”所列的工具链复现源码：
 
 ```powershell
 git clone https://github.com/0607272/pinplan.git
